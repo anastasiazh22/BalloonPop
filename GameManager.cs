@@ -5,15 +5,19 @@ using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
-    public int score = 0;
-    public Text scoreText;
+
+    public int score = 0;              
+    private int totalScore = 0;        
+    private string playerName = "Player";
+
+    public Text scoreText;             
 
     private void Awake()
     {
         if (Instance == null)
         {
             Instance = this;
-            DontDestroyOnLoad(gameObject); 
+            DontDestroyOnLoad(gameObject);
         }
         else
         {
@@ -21,12 +25,11 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        SceneManager.sceneLoaded += OnSceneLoaded; 
+        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        
         if (scoreText == null)
         {
             GameObject textObj = GameObject.FindWithTag("ScoreText");
@@ -43,6 +46,14 @@ public class GameManager : MonoBehaviour
     public void AddScore(int points)
     {
         score += points;
+        totalScore += points;
+        UpdateScoreText();
+    }
+
+    public void ResetScore()
+    {
+        score = 0;
+        totalScore = 0;
         UpdateScoreText();
     }
 
@@ -50,13 +61,21 @@ public class GameManager : MonoBehaviour
     {
         if (scoreText != null)
             scoreText.text = "Score: " + score;
-        else
-            Debug.LogWarning("ScoreText not found in scene!");
     }
 
-    public void ResetScore()
+    public void SetPlayerName(string name)
     {
-        score = 0;
-        UpdateScoreText();
+        playerName = name;
+        Debug.Log("Player name set to: " + playerName);
+    }
+
+    public string GetPlayerName()
+    {
+        return playerName;
+    }
+
+    public int GetTotalScore()
+    {
+        return totalScore;
     }
 }

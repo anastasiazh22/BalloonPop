@@ -2,8 +2,11 @@ using UnityEngine;
 
 public class PinMovement : MonoBehaviour
 {
+    [Header("Movement Settings")]
     public float speed = 10f;
     public bool movingRight = true;
+
+    [Header("Audio")]
     public AudioClip popSound;
     public AudioClip beeHitSound;
 
@@ -28,20 +31,21 @@ public class PinMovement : MonoBehaviour
     {
         if (other.CompareTag("Balloon"))
         {
-            float scale = other.transform.localScale.x;
-            int points = Mathf.RoundToInt(10f * (50f / scale));
-            GameManager.Instance.AddScore(points);
+            BalloonMovement balloon = other.GetComponent<BalloonMovement>();
+            if (balloon != null)
+            {
+                balloon.PopByPin();
 
-            if (popSound != null)
-                AudioSource.PlayClipAtPoint(popSound, transform.position, 1f);
+                float scale = other.transform.localScale.x;
+                int points = Mathf.RoundToInt(10f * (50f / scale));
+                GameManager.Instance.AddScore(points);
 
-            LevelManager.EnsureExists();
-            LevelManager.Instance.LoadNextLevelDelayed(0.2f);
+                if (popSound != null)
+                    AudioSource.PlayClipAtPoint(popSound, transform.position, 1f);
+            }
 
-            Destroy(other.gameObject);
             Destroy(gameObject);
         }
-        
         else if (other.CompareTag("Bee"))
         {
             GameManager.Instance.AddScore(-5);
